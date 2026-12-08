@@ -1,0 +1,120 @@
+RISSET NODES:
+
+    (some of this would apply for RIDECK and SIDECK too.)
+
+    C
+	on -norm- 2.  C nodes are ZEROs.
+
+	Cs with all keys sharing the high 8 bits ought not be a thing.  the
+	    (un-recorded) unique count is not 1, it better not be 1.  Cs are
+	    created by s.7.vamp_deck, split by j.g.were_sset.  neither of the
+	    two is to allow prefixed Cs.
+
+	Cs mix various block types, major and minor.  the latter include single
+	    and double key scrap arrays.  they exist because the neighboring
+	    major blocks won't take the keys.  consecutive scrap arrays should
+	    not be a thing (they can merge to a major block) as such a feature
+	    wastes time and space, but they are a thing (efforts to fully
+	    squash them have failed.)  likewise, a C-MAP entry should point a
+	    major block, not a scrap array (wasteful.)  status unclear on this
+	    one.
+
+	scrap arrays can't be ruled out at the start of the C stream.
+
+	LIFT has a perhaps too large value (12).
+
+	Blocks can be recoded to stop them from growing (byte wise) and thus
+	    pushing the ones after.  The number of low bits can be increased or
+	    decreased suitably.  Just before the _dear_ recoder is called, the
+	    felicity of an LB decrease can be determined as:
+
+	     * glee = 8 - ((1 + trip + rail * over) & 7) & 7;
+	     * vree = trip - over;
+
+	     * if (1 + rail > glee)
+	     *	   if (trip + 1 + vree + 1 < 64)
+	     *	       if (over - vree - 1 + glee >= rail)
+	     *		   decrease rail...
+
+	    int fray34 = 0;
+	    int glee, vree;
+
+	    glee = -Clip & 7;
+	    vree = trip - over;
+	    if (1 + rail > glee)
+		if (trip + vree < 62)
+		    if ((int) (over - vree + glee) > (int) rail)
+			fray34 = 1;
+
+	    if (this | that | fray34) {
+		status = _libx1f4l2_dear_risset(...);
+		if (1) {
+		    goto done;
+		}
+	    }
+
+	    This keeps the block from growing most of time.  The condition is
+	    detected on 1 in 60 to 80 blocks -- more often if the recoder is
+	    not invoked.  No improvement seen, in fact, it appears the times
+	    get slightly worse.
+
+	keys are inserted where the search algo lands.  if a key falls between
+	    blocks, one (the first) is not considered for insertion.
+	    experiments failed to show the a more sophisticated block selection
+	    improves anything.
+
+    K
+	K size can be reduced by not storing the sizes of terminals in the
+	    irregular arrays.  instead, the lead byte, which gives the
+	    selection (and the first continuation) byte, becomes the difference
+	    from the previous in its low 7 bits.  the high bits selects type
+	    between terminal and array.  if the difference is greater than 126,
+	    escape codes ("ff 00") are inserted.  miserably, there may be two
+	    such codes per array.  the search is straightforward: an
+	    accumulator is kept for the next byte, and the skip is determined
+	    from the high bit, either the norm or the size given by the second
+	    byte.
+
+	    with C/U off, a partial realization of this coding scheme showed
+	    notable size reduction for selected data sets: 10%+ overall, and up
+	    to 20% less space per key in K nodes.  the drawbacks are a serious
+	    increase in code size and worse search times -- 2, 3% worse with
+	    map off.
+
+    U
+	on -norm- 2.
+
+	Clique count: actual unique count MINUS 1.  value limited to 1..255.
+
+	U_NODEs are not created and not allowed (ZEROs are.)  U_NODEs do not
+	    seem particularly necessary if K is enabled.
+
+    X
+	Unique count: actual count.  limited to 1..255.  for this reason, it
+	    can't be allow to reach the possible 256.
+
+RISSET C NODE:
+
+    Can the high-bits-array have no zero bits?
+
+	L is ((lower- or upper-pow-of-2)((Max + 1) / N)).tz.  Number of zeroes
+	in the high bits is thus: Max >> x-of-2((Max + 1) / N)).tz (i.e. L.)
+	If Max is 0, then Max is representable on no more than .tz (i.e. L)
+	bits.  With floor/ceil-of-log2, L is 0 for Max 1 and N 2.  With
+	tz-of-x-of-2, L is also 0 for Max 1 (and 2!)
+	--> There can't be 0 zeroes.
+	The low-bits interpretation here is that of deltas from base (the
+	leading key), and with N min. 2, so is Max.
+
+    there's no special value for any of the two bitfields, but combinations
+	are.  if count is 32, for an instance, low bits can go as high as 11.
+	17 .. 31 -> 11/12, 16 -> 12, 9 .. 17 -> 12/13...
+	for 15 low bits, count can go as high as 3.  reduced by 2, this low
+	count is stored on 1 bit -- the one that could have been packed with
+	the high bits array.  thus, all the sixteen values are available for
+	special codes, all but 0.  they'd had been, if the four bits in the
+	"fused" packed bits were the high.  but they aren't.  so only values
+	2 to 15 are free.
+
+	for 14 low bits.  count can go from 4 to 7, coded 2 to 5.  free values:
+	6 to 15.  for 13 low bits, count is 8 to 15.  free values: 14 and 15.

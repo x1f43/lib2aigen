@@ -1,0 +1,101 @@
+dnl Process this file with autoconf to produce a configure script.
+
+AC_INIT
+AC_CONFIG_SRCDIR([src/lib2aigen.h])
+AM_INIT_AUTOMAKE(lib2aigen, 0.20261208)
+AM_CONFIG_HEADER(autoconfig.h)
+
+dnl Checks for programs.
+if test x"$CFLAGS" = x; then
+    CFLAGS=-Dauto_1601
+fi
+AC_PROG_CC
+AC_PROG_CPP
+AC_PROG_RANLIB
+
+dnl Checks for libraries.
+lib2aigen_have_liblewd="no"
+AC_CHECK_LIB(lewd, x1f4_parse_xcardinal, lib2aigen_have_liblewd="yes")
+if test $lib2aigen_have_liblewd = "yes"; then
+    lib2aigen_have_liblewd="no"
+    AC_CHECK_HEADER(lewd.h, lib2aigen_have_liblewd="yes")
+fi
+if test $lib2aigen_have_liblewd = "yes"; then
+    LIBS="$LIBS -llewd"
+    AC_DEFINE([HAVE_LIBLEWD], 1, [Description])
+else
+    AC_LIBOBJ(cardinal)
+    AC_LIBOBJ(cardinal-w)
+    AC_LIBOBJ(cardinal-wx)
+    AC_LIBOBJ(cardinal-x)
+    AC_LIBOBJ(lcardinal.f)
+    AC_LIBOBJ(lcardinal.f-bd)
+    AC_LIBOBJ(lcardinal.p)
+    AC_LIBOBJ(lcardinal.p-bd)
+    AC_LIBOBJ(vkeyhook)
+    AC_LIBOBJ(vkeytree)
+fi
+
+lib2aigen_have_libx1f4l0="no"
+AC_CHECK_LIB(x1f4l0, x1f4_init_xalist, lib2aigen_have_libx1f4l0="yes")
+if test $lib2aigen_have_libx1f4l0 = "yes"; then
+    lib2aigen_have_libx1f4l0="no"
+    AC_CHECK_HEADER(libx1f4l0.h, lib2aigen_have_libx1f4l0="yes")
+fi
+if test $lib2aigen_have_libx1f4l0 = "yes"; then
+    LIBS="$LIBS -lx1f4l0"
+    AC_DEFINE([HAVE_LIBx1f4l0], 1, [Description])
+else
+    AC_LIBOBJ(balist)
+    AC_LIBOBJ(xalist)
+fi
+
+dnl Checks for header files.
+AC_CHECK_HEADERS([endian.h], [], [AC_C_BIGENDIAN])
+AC_CHECK_HEADERS(features.h)
+AC_CHECK_HEADERS(malloc.h)
+
+dnl Checks for typedefs, structures, and compiler characteristics.
+AC_CHECK_SIZEOF([int])
+AC_CHECK_SIZEOF([long])
+AC_CHECK_SIZEOF([unsigned])
+AC_CHECK_SIZEOF([unsigned long])
+AC_CHECK_SIZEOF([unsigned long long])
+AC_CHECK_SIZEOF([void *])
+
+AX_GCC_BUILTIN([__builtin_bswap32])
+AX_GCC_BUILTIN([__builtin_bswap64])
+AX_GCC_BUILTIN([__builtin_clz])
+AX_GCC_BUILTIN([__builtin_clzl])
+AX_GCC_BUILTIN([__builtin_ctz])
+AX_GCC_BUILTIN([__builtin_ctzl])
+AX_GCC_BUILTIN([__builtin_popcount])
+AX_GCC_BUILTIN([__builtin_popcountl])
+AX_GCC_BUILTIN([__builtin_prefetch])
+
+L2_ATTRIBUTE_PACKED
+
+L2_APPEND_CFLAGS([-mpopcnt])
+L2_APPEND_CFLAGS([-mbmi2])
+
+dnl Checks for library functions.
+AC_CHECK_FUNCS([getopt_long], [], [AC_LIBOBJ(getopt1) AC_LIBOBJ(getopt)])
+AC_CHECK_FUNCS([malloc_usable_size])
+
+GCCDFLAGS=
+GCCOFLAGS=
+GCCWFLAGS=
+
+if test x"$GCC" = x"yes"; then
+    GCCDFLAGS="$GCCDFLAGS"
+    GCCWFLAGS="$GCCWFLAGS -Wno-sequence-point -Wno-parentheses -Wpointer-arith"
+    GCCWFLAGS="$GCCWFLAGS -Wno-misleading-indentation"
+    GCCOFLAGS="$GCCOFLAGS -fomit-frame-pointer -fstrength-reduce"
+fi
+
+AC_SUBST(GCCDFLAGS)
+AC_SUBST(GCCOFLAGS)
+AC_SUBST(GCCWFLAGS)
+
+AC_CONFIG_FILES([Makefile 1f4/Makefile doc/Makefile lib/Makefile src/Makefile])
+AC_OUTPUT

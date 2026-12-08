@@ -1,0 +1,49 @@
+data structures in this library and the files describing (some of) the
+programming interface:
+
+    binary search trees, described more in:
+
+	libx1f4l2.info
+
+    lists, linked, some with O(logN) random access, described more in:
+
+	libx1f4l2.info
+
+    radix trees, described more in:
+
+	libx1f4l2.info
+
+some less common data structures:
+
+    mini, array storage binary search trees.  the trees are stored in a
+	preallocated (small) buffer.  they can only grow to a limited size (say
+	4095 node, the exact limit is tree type specific).  described more in:
+
+	minis*
+
+    fspost - a trie designed to store file system paths (to lower the memory
+	requirements of large collections of file system paths storage).  it
+	stores all but the last component (it was meant for files only).
+
+    fslist - a list of file system paths.  it optimizes both storage memory
+	requirements (by using fspost to store the paths) and access (it uses
+	some O(logN) list).  it provides for two memory segments for each
+	entry: one of fixed size (per list defined, that is) and some alignment
+	and one of variable size (per entry defined, that is) and no alignment.
+
+	the one byte before the variable size segment is zero, before it the
+	basename is stored.  Before that, the fixed size segment.
+
+    tcvset - a pointer set.  inspired by sean barrett pointer set.  the set is
+	actually a multiset - it allows for duplicates.  can store anything
+	fits within a pointer.  NULL is a special value and cannot be used.
+	the set is designed to perform well even when only a few (1 or 2 or 3
+	or 4 or...) pointers have been recorded with it.  described more in:
+
+	psets*
+
+some extra definitions used by this library interface:
+
+    the memory allocator, described in:
+
+	trans*

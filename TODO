@@ -1,0 +1,59 @@
+.RI
+    K nodes.
+	they record remaining length even when 0:
+	    r += 1 + *r; --> *r is 0 for length 0.
+    new nodes: ranges, full.
+    only works with a malloc allocator (if malloc_usable_size is enabled.)
+.SI
+    red1 to create Gs?
+    Xs are not preferred over As when G's disabled
+    collection of short, fixed size strings might not gain so much from G
+	coding, perhaps X should be preferred
+    may improve on: tear
+    better transitions:
+	fringe of X to G instead X2, opportunity can be "quickly" determined
+	    for X3 by the AND XOR OR on cardinal array (xorring the ANDed array
+	    with ORed array).  that gives the even/uniform size for entries
+	    (got to be 2, 3 says nothing), and that they are terminals (and not
+	    internal), and thus fitted to G transition.
+    specialized function that moves X3 up?  have now a x3x2+x2x3 sequence.
+    X2 nodes with 1 byte leads do occasionally come by.  X3 replacements might
+	be better.
+    new nodes: see RI talk.
+    new nodes: the illusive internal compact node.
+.YS
+    post
+.microrates for YS
+.new data structures?
+    .split b+-tree based associate array (base it on the B arrays).  unlike the
+	non+ tree, it would allow a better locality for keys.
+	-- should be / better be BPFSET
+.replace generic tcline methods with integer methods in tcvset
+.do `prefix == *fast(name)' in s?deck
+.investigate why bqfm -r -f -p reports faster than bqfm -r -b -p
+    .might pertain the direction in which data is moved.
+	.of out ~25M moves for bqfm -bN1000000
+	    ~8M are in the l2_nine_bq call
+	    ~2.5M are in post l2_nine_bq -lose- node merges
+	    ~4M are in the -fine- calls
+	    ~8M are in the -lose- node transfers
+    .bqfx --st shows the same difference, bqfx --i does not
+.the 3to2 merges in bqpx.3.c -lose- can be improved (by consolidating the two
+    passes, just as for bqfx.3.c) -- moved to _rail_?  also, _four_ and _nine_,
+    it seems.
+.write an application showing the average LS intra node depth (and possibly
+    the depth if LS would be a prefix B-tree)
+.it is stated that the 3rd argument to fast/init is only used if so indicated
+    by the 2nd argument.  that is not correct for data structures with
+    mandatory settings.  see which they are and correct the manual.
+.describe the lsas settings (node sizes, etc)
+.make the pointer for string-key-pointer-value arrays non const (?)
+.most deck post/bind utilities are implement recursively.  they don't need to
+    be, they should not be.  see sxdeck for a nonrecursive implementation.
+.micro-fsets:
+    .inters:
+	.cast - d
+	.high     - done
+	.mind - d
+	.post - i - done
+	.slip - d

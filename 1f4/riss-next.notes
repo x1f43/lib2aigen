@@ -1,0 +1,16 @@
+### Two Subtle Details to Double-Check Against Your Build
+1.  **`A_ZERO` buffer indexing (`a_zero_next_byte` / `a_zero_min_byte`):** In `Progress_node`, `fare` starts at `slip + 3`, advances across `size & ~3` items, and if not found rewinds to `slip + 3` and steps backward `size & 3` times (`--fare`, checking `c < *fare`). That means for `rem = size & 3`:
+    *   When `rem == 1`: `slip` holds the buffered byte.
+    *   When `rem == 2`: `slip` and `slip` hold the 2 buffered bytes (with `slip < slip`).
+    *   When `rem == 3`: `slip`, `slip`, `slip` hold the 3 buffered bytes (with `slip < slip < slip`).
+    *   My `for (i = 3 - rem; i < 3; i++)` matches that exact alignment!
+2.  **`L_ZERO` `UPPER_HIGH` mask:** Notice in your `L_ZERO` snippet, `upper` is decoded as `(plan >> UPPER_HIGH & ~BLOCK_MASK)`. Since `UPPER_HIGH` is `16 + 8 - 2 * BLOCK_BITS` on a 32-bit `plan`, shifting right by `UPPER_HIGH` already leaves zeros above bit 8âif `plan` is ever wider than 32 bits, masking with `(255 & ~BLOCK_MASK)` (just like `lower`) keeps it completely safe.
+
+<FollowUp>
+Try compiling this with the extra node types (`C`, `G`, `K`, etc.) toggled off and run a differential test against a sorted array of random fixed-length keys (`13` bytes, `101` bytes, and `1` byte)! Once `A`, `L`, `F`, `S`, and `default` pass, let me know which node type (`C`, `K`, or `G`) you want to wire in next.
+</FollowUp>
+
+-------------------------------------------------------------------------------
+
+(Wait â let's double-check one detail in Assemble_node! Notice when size = Effect(plan) & 3 is non-zero, bmap[-1], bmap[-2], bmap[-3] overlap with bmap[-J_EVER], bmap[-J_MIND], bmap[-J_SLIP]! Wait: when rem >= 2, bmap[-2] (bmap[-J_MIND]) holds a buffered key byte instead of the word-0 popcountâso J_ZERO in risset must ensure that if rem > 0, Assemble_node isn't corrupted, OR rem is only used when bmap doesn't need -J_MIND/-J_SLIP, OR wait: how does risset keep -J_MIND and -J_SLIP valid when rem >= 2?)
+Quick sanity check on J_ZERO: how does risset reconcile bmap[-J_MIND] (bmap[-2]) and bmap[-J_SLIP] (bmap[-3]) with the rem = Effect(plan) & 3 buffered keys (slip-- in your snippet)? Does J_ZERO only buffer 1 key (J_EVER), or does it reconstruct/handle rem >= 2 differently? Once we verify that, we can look at C, K, or R next!

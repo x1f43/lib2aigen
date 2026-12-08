@@ -1,0 +1,30 @@
+The many programs come in classes dedicated to demonstrating/testing a family
+of data structures.  The class is identified by the file name prefix.
+The demonstrated/tested data structure is (usually) selected in a header,
+typically one per program class, but there may be more.
+
+For an instance, the sx3? programs test string radix trees.  The lead program
+in class, sx31, reads strings from standard input, one per line, and outputs
+them in sort order.
+
+Among the several program classes:
+
+The mn1? programs demonstrate/test the mini BSTs.
+
+    the tested tree may be selected in the tcmn.h header
+
+The rx3? programs demonstrate/test the (fixed length string) radix trees.
+
+    the tested tree may be selected in the rixx.h header
+
+The sx3? programs demonstrate/test the (string) radix trees.
+
+    the tested tree may be selected in the s3xx.h header
+
+The tc1?, tc2?, ts1? and ts2? programs demonstrate/test the (BST backed) lists.
+
+    the tested list may be selected in the tcxx.h header
+
+The tc3?, tc4?, ts3? and ts4? programs demonstrate/test the BSTs.
+
+    the tested tree may be selected in the tcqp.h header
